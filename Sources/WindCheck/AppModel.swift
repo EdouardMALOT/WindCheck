@@ -18,6 +18,7 @@ final class AppModel: ObservableObject {
     @Published private(set) var lastError: String?
     @Published private(set) var observations: [Observation] = []
     @Published private(set) var observationError: String?
+    private var pastObservations: [Date: [Observation]] = [:]
     @Published private(set) var airport: [Observation] = []
     @Published private(set) var sessions: [WindSession] = []
     @Published var importMessage: String?
@@ -64,6 +65,8 @@ final class AppModel: ObservableObject {
         let now = Date()
         return slots.filter { $0.end > now && $0.start < now.addingTimeInterval(72 * 3600) }
     }
+
+    func isPast(_ day: Date) -> Bool { day < calendar.startOfDay(for: Date()) }
 
     var days: [DaySummary] {
         let grouped = Dictionary(grouping: evaluations) { calendar.startOfDay(for: $0.sample.time) }
@@ -252,10 +255,24 @@ final class AppModel: ObservableObject {
     /// Optional: a failure here never blocks the forecast.
     func refreshObservations() async {
         do {
-            observations = try await observationService.fetch(urlString: config.observationURL)
+            let today = try await observationService.fetch(urlString: config.observationURL)
+            await fetchPastObservations()
+            observations = (pastObservations.values.flatMap { $0 } + today).sorted { $0.time < $1.time }
             observationError = nil
         } catch {
             observationError = error.localizedDescription
+        }
+    }
+
+    /// Past days do not change: each one is fetched once.
+    private func fetchPastObservations() async {
+        let today = calendar.startOfDay(for: Date())
+        let wanted = (1...ForecastService.pastDays).compactMap { calendar.date(byAdding: .day, value: -$0, to: today) }
+        pastObservations = pastObservations.filter { wanted.contains($0.key) }
+        for day in wanted where pastObservations[day] == nil {
+            if let obs = try? await observationService.fetch(urlString: config.observationURL, day: day) {
+                pastObservations[day] = obs.filter { calendar.isDate($0.time, inSameDayAs: day) }
+            }
         }
     }
 
@@ -276,12 +293,21 @@ final class AppModel: ObservableObject {
         slots = SlotBuilder(config: config, calendar: calendar).slots(from: evaluations, daylight: forecast.daylight)
     }
 
+    /// A cache saved before the past days were requested must be refetched at once.
+    private var cacheHasPastDays: Bool {
+        guard let first = forecast?.hours.first?.time,
+              let from = calendar.date(byAdding: .day, value: -ForecastService.pastDays, to: calendar.startOfDay(for: Date()))
+        else { return false }
+        return first <= from
+    }
+
     private func startTimer() {
         timer?.cancel()
         let interval = max(config.refreshIntervalHours, 0.5) * 3600
         timer = Task { [weak self] in
             // First run right away unless the cache is recent.
-            if let fetched = self?.forecast?.fetchedAt, Date().timeIntervalSince(fetched) < interval {
+            if let fetched = self?.forecast?.fetchedAt, Date().timeIntervalSince(fetched) < interval,
+               self?.cacheHasPastDays == true {
                 try? await Task.sleep(for: .seconds(interval - Date().timeIntervalSince(fetched)))
             }
             while !Task.isCancelled {

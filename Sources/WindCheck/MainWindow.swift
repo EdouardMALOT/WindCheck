@@ -48,6 +48,8 @@ struct MainWindow: View {
                             Circle().fill(d.best.color).frame(width: 9, height: 9)
                             Text(Format.dayTitle(d.day))
                         }
+                        .foregroundStyle(model.isPast(d.day) ? .secondary : .primary)
+                        .opacity(model.isPast(d.day) ? 0.7 : 1)
                         .tag(Selection.day(d.day))
                     }
                 }
@@ -86,7 +88,7 @@ struct SlotListView: View {
     @EnvironmentObject var model: AppModel
 
     var body: some View {
-        let days = model.days.filter { !model.slots(on: $0.day).isEmpty }
+        let days = model.days.filter { !model.isPast($0.day) && !model.slots(on: $0.day).isEmpty }
         if days.isEmpty {
             ContentUnavailableView("Aucun créneau", systemImage: "wind",
                                    description: Text("Aucune heure ne remplit les règles sur les 7 jours."))

@@ -38,7 +38,8 @@ Dans *Réglages › Actualisation et notifications* : bouton de notification de 
   Le créneau affiche la plus petite voile que demande l'une de ses heures.
 - **Fenêtre** : liste des créneaux par jour, et vue détail d'un jour (vent moyen + rafales
   avec bandes de seuils, direction, vagues, nuit ombrée, créneaux colorés, tableau horaire
-  avec le motif de chaque décision).
+  avec le motif de chaque décision). Les 3 jours passés restent dans la liste des jours (grisés),
+  avec la prévision Open-Meteo (`past_days=3`) et le vent mesuré winds-up, pour comparer.
 - **Notifications** : nouveau créneau d'une catégorie cochée (par défaut « Seul – planing »)
   dans les 72 h, et créneau déjà notifié déclassé ou annulé. Un créneau qui s'allonge ou se décale
   d'une heure n'est pas renotifié (rapprochement par chevauchement).

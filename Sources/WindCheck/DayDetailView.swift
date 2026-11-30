@@ -34,6 +34,12 @@ struct DayDetailContent: View {
                 .padding(14)
                 .background(RoundedRectangle(cornerRadius: 12).fill(Color.primary.opacity(0.035)))
 
+                if model.isPast(day) {
+                    Label("Jour passé : prévision des runs les plus récents d'Open-Meteo pour chaque heure, comparée au vent mesuré (winds-up, en violet).",
+                          systemImage: "clock.arrow.circlepath")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+
                 if slots.isEmpty {
                     Text("Aucun créneau ce jour.").foregroundStyle(.secondary)
                 } else {

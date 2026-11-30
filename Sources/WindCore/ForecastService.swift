@@ -5,6 +5,8 @@ public struct ForecastService: Sendable {
     public static let models = ["meteofrance_arome_france_hd", "meteofrance_arpege_europe"]
     /// Used only for hours that no Météo-France model covers (ARPEGE stops around D+4/D+5).
     public static let fallbackModel = "ecmwf_ifs025"
+    /// Past days kept in the response, to compare with the wind measured on the spot.
+    public static let pastDays = 3
 
     public var session: URLSession
 
@@ -27,6 +29,7 @@ public struct ForecastService: Sendable {
             .init(name: "wind_speed_unit", value: "kn"),
             .init(name: "timezone", value: "Europe/Paris"),
             .init(name: "forecast_days", value: "7"),
+            .init(name: "past_days", value: String(Self.pastDays)),
         ]
         return u.url!
     }
@@ -39,6 +42,7 @@ public struct ForecastService: Sendable {
             .init(name: "hourly", value: "wave_height"),
             .init(name: "timezone", value: "Europe/Paris"),
             .init(name: "forecast_days", value: "7"),
+            .init(name: "past_days", value: String(Self.pastDays)),
         ]
         return u.url!
     }
