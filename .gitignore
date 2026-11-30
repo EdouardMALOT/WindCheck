@@ -1,3 +1,6 @@
 .build/
 build/
 .swiftpm/
+
+analysis/model-vs-windsup/cache/
+analysis/model-vs-windsup/.venv/

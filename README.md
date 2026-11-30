@@ -126,16 +126,24 @@ Pour une session dont l'heure n'est pas connue, le verdict retient le créneau l
 parmi les meilleurs de la journée.
 
 Les valeurs ci-dessus sont les valeurs par défaut. Le 23/11/2026, les seuils du vent d'est ont été
-relevés dans `rules.json` d'après les sessions réelles (03 et 04/10 faites seul) : seul par est
-jusqu'à < 22 nds et rafales ≤ 27, club à partir de 22 nds ou rafales > 27, rafales club ≤ 30.
+relevés dans `rules.json` d'après les sessions réelles (03 et 04/10 faites seul). Depuis le 29/11/2026 :
+seul par est de 10 à < 20 nds et rafales ≤ 25, club à partir de 20 nds ou rafales > 25, rafales
+club ≤ 30, « conditions limites » dès 18 nds d'est. Les rafales d'est de l'app sont aussi corrigées
+depuis le 30/11/2026 (environ 2 nds plus basses qu'avant), ce qui justifie le plafond solo à 25 plutôt que 27.
 Réglages les signale comme plus permissifs que le défaut ; « Restaurer » revient au tableau.
 
 Règles transverses :
 - donnée manquante (vent, rafales, direction ou vagues) → à terre ;
 - rafales − moyen > 10 nds → une catégorie en dessous (solo → club → à terre) ;
-- si AROME et ARPEGE couvrent la même heure : vent et rafales max des deux ; la direction
+- si AROME et ARPEGE couvrent la même heure : vent max des deux, rafales d'AROME HD seul (le max
+  avec ARPEGE les surestimait d'environ 2 nds à l'Almanarre), jamais sous le vent ; la direction
   d'AROME (1,3 km, voit le flux d'est local) décide, et si ARPEGE la place dans un autre secteur
   l'heure passe en « limite haute » avec « Direction incertaine » ;
+- direction d'AROME au nord-ouest (292,5°–337,5°) : vent et rafales relevés (vent = 0,49 + 1,16 × prévu,
+  rafales d'AROME = 1,13 × prévu), car ce secteur est sous-estimé d'environ 3 nds à l'Almanarre
+  (`analysis/model-vs-windsup/REPORT.md`) ;
+- direction d'AROME à l'est (67,5°–112,5°) : rafales abaissées (0,69 + 0,88 × prévu, jamais sous le
+  vent), car AROME les surestime d'environ 2 nds (3 nds au-delà de 16 nds) ; ECMWF n'est pas corrigé ;
 - AROME HD est ignoré au-delà de 48 h ; ARPEGE s'arrête vers J+4/J+5 ; au-delà, ECMWF IFS sert
   de dernier recours (heures marquées « ECMWF (tendance) ») ;
 - une heure couvre [h, h+1) rognée à [lever + 30 min, coucher − 1 h] ; un créneau dure au moins 90 min ;

@@ -115,6 +115,7 @@ public enum ForecastDecoder {
         var hours: [HourSample] = []
         for (i, t) in times.enumerated() {
             var winds: [Double] = [], gusts: [Double] = [], dirs: [Double] = []
+            var aromeGust: Double?
             func add(_ model: String) {
                 let w = series("wind_speed_10m", model)
                 let g = series("wind_gusts_10m", model)
@@ -122,11 +123,22 @@ public enum ForecastDecoder {
                 guard i < w.count, i < g.count, i < d.count,
                       let wv = w[i].number, let gv = g[i].number, let dv = d[i].number else { return }
                 winds.append(wv); gusts.append(gv); dirs.append(dv)
+                if model.contains("arome") { aromeGust = gv }
             }
             for model in ForecastService.models where !(model.contains("arome") && t > aromeLimit) { add(model) }
             let longRange = winds.isEmpty
-            if longRange { add(ForecastService.fallbackModel) }
-            hours.append(HourSample(time: t, wind: winds.max(), gust: gusts.max(),
+            var wind = winds.max(), gust = gusts.max()
+            if longRange {
+                add(ForecastService.fallbackModel)
+                wind = winds.max(); gust = gusts.max()
+            } else {
+                // Gusts from AROME HD alone when it covers the hour: the max with ARPEGE
+                // over-forecast them by ~2 kn at L'Almanarre (+0.8 kn with AROME alone).
+                if let g = aromeGust, let w = wind { gust = max(g, w) }
+                // North-west under-forecast, east gusts over-forecast at L'Almanarre (see SpotCorrection).
+                (wind, gust) = SpotCorrection.adjust(wind: wind, gust: gust, direction: dirs.first)
+            }
+            hours.append(HourSample(time: t, wind: wind, gust: gust,
                                     directions: dirs, wave: waves[t], longRange: longRange && !winds.isEmpty))
         }
 
