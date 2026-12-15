@@ -58,10 +58,11 @@ Dans *Réglages › Actualisation et notifications* : bouton de notification de 
   que la plage, d'où son usage comme tendance (le vent tient-il, d'où vient-il) et pas pour
   juger le modèle. infoclimat interdit les robots d'IA dans son robots.txt et meteociel n'a pas
   d'API : leurs pages ne sont pas lues.
-- **Webcam** : survol de l'icône 📹 du panneau → lecteur officiel en direct (vision-environnement,
-  comme sur provencemed.com) ; il reste ouvert tant que la souris est dessus, clic ou 📌 pour le
-  garder, ⤢ pour une fenêtre redimensionnable. Webcams « Olbia » (la 1re de provencemed) et
-  « Almanarre (kite) », modifiables dans `webcams` du JSON.
+- **Webcam** : survol de l'icône 📹 du panneau → lecteur en direct ; il reste ouvert tant que la
+  souris est dessus, clic ou 📌 pour le garder, ⤢ pour une fenêtre redimensionnable. Webcams
+  « Almanarre » (direct YouTube de Webcams-Méditerranée-Var) et « Olbia » (vision-environnement),
+  modifiables dans `webcams` du JSON. Un lien YouTube (`watch?v=`, `youtu.be/`, `live/`) est lu
+  par le lecteur intégré YouTube, dans une page locale.
 - **Mes sessions** (fenêtre › « Mes sessions ») : journal des sorties enregistrées avec Waterspeed.
   - Import : dans Waterspeed, exporter la session en **GPX** vers le dossier Waterspeed d'iCloud
     Drive (`Waterspeed-sync`) : surveillé par défaut, import à l'ouverture et à chaque actualisation.

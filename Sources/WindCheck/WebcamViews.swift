@@ -10,15 +10,48 @@ final class WebcamStore {
 
     func view(for url: String) -> WKWebView {
         if let v = views[url] { return v }
-        let config = WKWebViewConfiguration()
-        config.mediaTypesRequiringUserActionForPlayback = []
-        let v = WKWebView(frame: .zero, configuration: config)
-        if let u = URL(string: url) { v.load(URLRequest(url: u)) }
+        let v = Self.makeView(url)
         views[url] = v
         return v
     }
 
-    func reload(_ url: String) { views[url]?.reload() }
+    func reload(_ url: String) { if let v = views[url] { Self.load(url, in: v) } }
+
+    static func makeView(_ url: String) -> WKWebView {
+        let config = WKWebViewConfiguration()
+        config.mediaTypesRequiringUserActionForPlayback = []
+        let v = WKWebView(frame: .zero, configuration: config)
+        load(url, in: v)
+        return v
+    }
+
+    /// A YouTube link is played through its embed player inside a local page: loaded directly,
+    /// the embed fails with error 153 because it gets no referrer.
+    static func load(_ url: String, in view: WKWebView) {
+        if let id = youTubeID(url) {
+            let html = """
+            <!doctype html><html><head><meta name="viewport" content="width=device-width">
+            <style>html,body{margin:0;height:100%;background:#000}iframe{border:0;width:100%;height:100%}</style></head>
+            <body><iframe src="https://www.youtube.com/embed/\(id)?autoplay=1&mute=1&playsinline=1&rel=0"
+            allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+            referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></body></html>
+            """
+            view.loadHTMLString(html, baseURL: URL(string: "https://local.almanarre.wind"))
+        } else if let u = URL(string: url) {
+            view.load(URLRequest(url: u))
+        }
+    }
+
+    /// Video id of a youtube.com/watch?v=, youtu.be/ or youtube.com/live/ link.
+    static func youTubeID(_ url: String) -> String? {
+        guard let c = URLComponents(string: url), let host = c.host?.lowercased() else { return nil }
+        if host.hasSuffix("youtu.be") { return c.path.split(separator: "/").first.map(String.init) }
+        guard host.hasSuffix("youtube.com") else { return nil }
+        if let v = c.queryItems?.first(where: { $0.name == "v" })?.value { return v }
+        let parts = c.path.split(separator: "/")
+        if parts.count >= 2, ["live", "embed"].contains(parts[0]) { return String(parts[1]) }
+        return nil
+    }
 }
 
 /// Official embeddable player of the webcam provider.
@@ -28,12 +61,7 @@ struct WebcamPlayer: NSViewRepresentable {
     var shared = true
 
     func makeNSView(context: Context) -> WKWebView {
-        if shared { return WebcamStore.shared.view(for: url) }
-        let config = WKWebViewConfiguration()
-        config.mediaTypesRequiringUserActionForPlayback = []
-        let v = WKWebView(frame: .zero, configuration: config)
-        if let u = URL(string: url) { v.load(URLRequest(url: u)) }
-        return v
+        shared ? WebcamStore.shared.view(for: url) : WebcamStore.makeView(url)
     }
 
     func updateNSView(_ view: WKWebView, context: Context) {}
@@ -113,7 +141,9 @@ struct WebcamPreview: View {
                     .frame(width: 560, height: 330)
                     .clipShape(RoundedRectangle(cornerRadius: 6))
             }
-            Text("Source : vision-environnement.com").font(.caption2).foregroundStyle(.tertiary)
+            if let host = cams.isEmpty ? nil : URL(string: cams[i].url)?.host {
+                Text("Source : \(host.replacingOccurrences(of: "www.", with: ""))").font(.caption2).foregroundStyle(.tertiary)
+            }
         }
         .padding(10)
     }

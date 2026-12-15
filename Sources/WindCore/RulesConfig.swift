@@ -174,8 +174,8 @@ public struct RulesConfig: Codable, Equatable, Sendable {
         observationURL: "https://www.winds-up.com/spot/1709/",
         airportICAO: "LFTH",
         webcams: [
+            Webcam(name: "Almanarre", url: "https://www.youtube.com/watch?v=mGaeBFaOabU"),
             Webcam(name: "Olbia", url: "https://www.vision-environnement.com/live/player/hyeres30.php"),
-            Webcam(name: "Almanarre (kite)", url: "https://www.vision-environnement.com/live/player/hyereskite.php"),
         ],
         planingSpeedKnots: 11,
         boardPlaningSpeeds: ["Windsurfer LT": 10],
