@@ -37,7 +37,7 @@ struct SessionsView: View {
                                 .foregroundStyle(.secondary)
                                 .help(s.hasTrack ? "Enregistrée (GPX)" : "Notée dans le journal")
                         }.width(18)
-                        TableColumn("Planing") { s in Text(s.hasTrack ? minutes(s.stats.planingMinutes) : "—") }.width(55)
+                        TableColumn("Planing") { s in Text(s.hasTrack ? planingTime(s.stats.planingMinutes) : "—") }.width(55)
                         TableColumn("Vmax") { s in Text(s.bestMaxSpeed.map { "\(Format.one($0)) nds" } ?? "—") }.width(60)
                         TableColumn("Vent") { s in
                             HStack(spacing: 6) {
@@ -160,6 +160,11 @@ func minutes(_ m: Double) -> String {
     return total >= 60 ? "\(total / 60) h \(String(format: "%02d", total % 60))" : "\(total) min"
 }
 
+/// Planing time in seconds below 5 min, where minutes would hide the progress.
+func planingTime(_ m: Double) -> String {
+    m < 5 ? "\(Int((m * 60).rounded())) s" : minutes(m)
+}
+
 struct Stars: View {
     var value: Int
     var body: some View {
@@ -232,7 +237,7 @@ struct SessionDetailContent: View {
                 Tile(icon: "clock", title: "Durée", value: minutes(st.durationMinutes))
                 Tile(icon: "figure.sailing", title: "En mouvement", value: minutes(st.movingMinutes))
                 Tile(icon: "bolt", title: "Planing (≥ \(Format.knots(st.planingThreshold ?? model.config.planingSpeed(for: session.board))) nds)",
-                     value: minutes(st.planingMinutes) + (st.planingRuns.map { " · \($0) passage\($0 > 1 ? "s" : "")" } ?? ""))
+                     value: planingTime(st.planingMinutes) + (st.planingRuns.map { " · \($0) passage\($0 > 1 ? "s" : "")" } ?? ""))
                 Tile(icon: "point.topleft.down.to.point.bottomright.curvepath", title: "Distance", value: "\(Format.one(st.distanceKm)) km")
                 Tile(icon: "gauge.with.dots.needle.67percent", title: "Vmax 2 s", value: "\(Format.one(st.maxSpeed2s)) nds")
                 Tile(icon: "gauge.with.dots.needle.50percent", title: "Vmax 10 s", value: "\(Format.one(st.maxSpeed10s)) nds")

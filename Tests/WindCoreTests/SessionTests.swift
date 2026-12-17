@@ -56,6 +56,12 @@ struct TrackAnalyzerTests {
         #expect(s.version == TrackAnalyzer.version)
     }
 
+    @Test func briefPlaningIsNoise() throws {
+        // Two seconds above the threshold in a slow session count as no planing.
+        let (s, _) = try #require(analyzer.analyze(track([(5, 60), (15, 2), (5, 60)])))
+        #expect(s.planingMinutes == 0)
+    }
+
     @Test func gapIsAPause() throws {
         let a = track([(10, 60)])
         let b = track([(10, 60)], start: a.last!.time.addingTimeInterval(600)).map {

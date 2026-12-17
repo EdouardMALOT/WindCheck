@@ -230,7 +230,7 @@ public struct TrackAnalyzer: Sendable {
 
     public init(planingSpeed: Double = 12) { self.planingSpeed = planingSpeed }
 
-    public static let version = 2
+    public static let version = 3
     static let knotsPerMs = 1.943844
 
     public static func distance(_ a: TrackPoint, _ b: TrackPoint) -> Double {
@@ -301,6 +301,9 @@ public struct TrackAnalyzer: Sendable {
             }
             if runLength >= 2 { runs += 1 }
         }
+
+        // One or two seconds above the threshold is measurement noise, not planing.
+        if planing <= 2 { planing = 0 }
 
         // 10 s averages for the chart.
         var series: [SpeedSample] = []
