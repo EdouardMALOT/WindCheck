@@ -69,7 +69,9 @@ struct PlaningTests {
         #expect(RulesEngine(config: gusty).evaluate(hour(15, 23.1)).sail == "5,0 m²")  // gusts > mean + 8: one down
         #expect(engine.evaluate(hour(15, 20, wave: 0.7)).sail == "5,0 m²")  // west waves: one down
         #expect(engine.evaluate(hour(12, 15, dir: [90])).sail == "6,2 m²")  // east too
-        #expect(engine.evaluate(hour(19, 30, dir: [90])).sail == nil)       // club: club gear
+        #expect(engine.evaluate(hour(21, 24, dir: [90])).sail == "5,0 m²")  // club: club chart
+        #expect(engine.evaluate(hour(18, 26, dir: [90])).sail == "5,4 m²")
+        #expect(engine.evaluate(hour(30, 40)).sail == nil)                  // ashore
         #expect(engine.evaluate(hour(16, 20)).board == "Windsurfer LT")
     }
 }

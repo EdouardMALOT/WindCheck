@@ -44,10 +44,12 @@ public struct RulesEngine: Sendable {
             e.warnings.insert("Vent instable (écart rafales \(fmt(spread)) nds) : catégorie déclassée", at: 0)
         }
         flagLimits(&e, wind: wind, gust: gust, wave: wave)
-        if [.soloPlaning, .soloManeuvers, .soloEast].contains(e.category),
-           let i = config.sailStep(wind: wind, gust: gust, wave: wave, sector: sector) {
-            e.sailStep = i
-            e.sail = config.sailChart[i].sail
+        if e.category != .ashore {
+            let chart = e.category == .clubOnly ? config.clubSailChart : config.sailChart
+            if let i = config.sailStep(in: chart, wind: wind, gust: gust, wave: wave, sector: sector) {
+                e.sailStep = i
+                e.sail = chart[i].sail
+            }
         }
         return e
     }

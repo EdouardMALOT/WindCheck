@@ -99,6 +99,8 @@ public struct RulesConfig: Codable, Equatable, Sendable {
     /// Sail for a solo hour, from the mean wind; one size down when gusts exceed the
     /// mean by more than sailGustSpreadDown, and one more in west waves from limits.westWaveFrom.
     public var sailChart: [SailStep]
+    /// Same for a club hour, on the club board.
+    public var clubSailChart: [SailStep]
     public var sailGustSpreadDown: Double
     public var minSlotMinutes: Int
     public var minutesAfterSunrise: Int
@@ -122,13 +124,13 @@ public struct RulesConfig: Codable, Equatable, Sendable {
     /// Folder scanned for new GPX exports (e.g. an iCloud Drive folder). Empty disables it.
     public var sessionImportFolder: String
 
-    /// Index in sailChart for one hour; nil without a chart.
-    public func sailStep(wind: Double, gust: Double, wave: Double?, sector: WindSector) -> Int? {
-        guard !sailChart.isEmpty else { return nil }
-        var i = sailChart.lastIndex { wind >= $0.fromWind } ?? 0
+    /// Index in chart (sailChart or clubSailChart) for one hour; nil without a chart.
+    public func sailStep(in chart: [SailStep], wind: Double, gust: Double, wave: Double?, sector: WindSector) -> Int? {
+        guard !chart.isEmpty else { return nil }
+        var i = chart.lastIndex { wind >= $0.fromWind } ?? 0
         if gust - wind > sailGustSpreadDown { i += 1 }
         if sector == .west, let wave, wave >= limits.westWaveFrom { i += 1 }
-        return min(i, sailChart.count - 1)
+        return min(i, chart.count - 1)
     }
 
     public func planingSpeed(for board: String) -> Double { boardPlaningSpeeds[board] ?? planingSpeedKnots }
@@ -154,6 +156,10 @@ public struct RulesConfig: Codable, Equatable, Sendable {
             SailStep(fromWind: 0, sail: "6,2 m²"), SailStep(fromWind: 13, sail: "5,7 m²"),
             SailStep(fromWind: 15, sail: "5,4 m²"), SailStep(fromWind: 17, sail: "5,0 m²"),
             SailStep(fromWind: 20, sail: "4,5 m²"),
+        ],
+        clubSailChart: [
+            SailStep(fromWind: 0, sail: "6,0 m²"), SailStep(fromWind: 17, sail: "5,4 m²"),
+            SailStep(fromWind: 19, sail: "5,0 m²"),
         ],
         sailGustSpreadDown: 8,
         minSlotMinutes: 90,

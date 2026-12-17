@@ -32,8 +32,9 @@ Dans *Réglages › Actualisation et notifications* : bouton de notification de 
 - **Icône de barre de menus** : pilule colorée selon le meilleur créneau des 48 h à venir
   (vert = navigation seul possible, orange = club uniquement, gris = rien ; dans la fenêtre : vert = planing ou vent d'est, bleu = manœuvres).
   Clic : créneaux des 72 h, heure de mise à jour, Actualiser, Ouvrir, Réglages.
-- **Taille de voile** : affichée entre parenthèses après le vent de chaque créneau où tu peux sortir seul.
-  Barème `sailChart` de rules.json (vent moyen → voile), une taille en dessous si les rafales dépassent
+- **Taille de voile** : affichée entre parenthèses après le vent de chaque créneau, seul ou club.
+  Barème `sailChart` de rules.json (vent moyen → voile) quand tu sors seul, `clubSailChart` en créneau
+  club (planche du club), une taille en dessous si les rafales dépassent
   le moyen de plus de `sailGustSpreadDown` nds, et une de plus par vent d'ouest avec vagues ≥ `limits.westWaveFrom`.
   Le créneau affiche la plus petite voile que demande l'une de ses heures.
 - **Fenêtre** : liste des créneaux par jour, et vue détail d'un jour (vent moyen + rafales
