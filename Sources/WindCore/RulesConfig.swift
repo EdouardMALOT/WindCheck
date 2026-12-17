@@ -177,8 +177,8 @@ public struct RulesConfig: Codable, Equatable, Sendable {
             Webcam(name: "Almanarre", url: "https://www.youtube.com/watch?v=mGaeBFaOabU"),
             Webcam(name: "Olbia", url: "https://www.vision-environnement.com/live/player/hyeres30.php"),
         ],
-        planingSpeedKnots: 11,
-        boardPlaningSpeeds: ["Windsurfer LT": 10],
+        planingSpeedKnots: 10,
+        boardPlaningSpeeds: [:],
         sessionImportFolder: "~/Library/Mobile Documents/iCloud~TNT~Waterspeed/Documents"
     )
 }

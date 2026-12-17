@@ -224,10 +224,11 @@ final class AppModel: ObservableObject {
     }
 
     /// New stats when the planing threshold of the session's board differs from the one used,
-    /// or when the track predates the turn and fall analysis.
+    /// or when the track predates the current track, turn and fall analysis.
     private func reanalyzed(_ s: WindSession) -> (SessionStats, [SpeedSample])? {
         let threshold = config.planingSpeed(for: s.board)
         guard s.hasTrack, s.stats.planingThreshold != threshold
+                || (s.stats.version ?? 1) < TrackAnalyzer.version
                 || (s.stats.maneuvers?.version ?? 0) < ManeuverAnalyzer.version,
               let data = try? Data(contentsOf: sessionStore.tracks.appendingPathComponent(s.fileName)) else { return nil }
         return TrackAnalyzer(planingSpeed: threshold).analyze(GPXParser.parse(data))

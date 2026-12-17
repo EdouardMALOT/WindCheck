@@ -91,9 +91,10 @@ Dans *Réglages › Actualisation et notifications* : bouton de notification de 
     rafales), puis le cardio (moyennes 10 s).
   - À saisir : seul ou cours club, planche, voile (m² et modèle), harnais, ressenti (★ 1–5), notes.
   - Export CSV pour Excel (séparateur « ; », virgule décimale).
-  - Planing : vitesse de la montre au-dessus du seuil de la planche (10 nds sur Windsurfer LT,
-    11 nds sinon, réglables), avec le nombre de passages de 2 s et plus. Changer de planche
-    recalcule la session.
+  - Planing : vitesse de la montre au-dessus du seuil de la planche (10 nds par défaut,
+    réglable, avec une valeur propre possible par planche), avec le nombre de passages de 2 s et plus. Changer de planche
+    recalcule la session. Un saut de position plus rapide que la montre de plus de 8 nds
+    (souvent une chute) est écarté des vitesses et de la distance.
   - Sessions sans enregistrement : bouton « + », ou journal JSON déposé dans
     `journal-import.json` (fusionné au lancement : un jour déjà enregistré est complété,
     les autres deviennent des sessions « journal » ; le fichier est ensuite renommé).

@@ -47,6 +47,15 @@ struct TrackAnalyzerTests {
         #expect(s.distanceKm < 0.35)
     }
 
+    @Test func jumpContradictedByWatchIgnored() throws {
+        // A 25 kn position jump while the watch reads 2 kn (seen on a fall).
+        var pts = track([(2, 60)]).map { TrackPoint(time: $0.time, lat: $0.lat, lon: $0.lon, speed: 2 / TrackAnalyzer.knotsPerMs) }
+        pts[30].lon += 25 / TrackAnalyzer.knotsPerMs / (111_320 * cos(43.05 * .pi / 180))
+        let (s, _) = try #require(analyzer.analyze(pts))
+        #expect(s.maxSpeed2s < 3)
+        #expect(s.version == TrackAnalyzer.version)
+    }
+
     @Test func gapIsAPause() throws {
         let a = track([(10, 60)])
         let b = track([(10, 60)], start: a.last!.time.addingTimeInterval(600)).map {

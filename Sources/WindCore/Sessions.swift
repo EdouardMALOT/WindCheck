@@ -42,6 +42,8 @@ public struct SessionStats: Codable, Equatable, Sendable {
     public var planingRuns: Int?          // separate glides at planing speed, ≥ 2 s each
     public var planingThreshold: Double?  // knots used for planingMinutes / planingRuns
     public var maneuvers: ManeuverStats?
+    /// TrackAnalyzer version that produced these figures; older ones are recomputed.
+    public var version: Int?
 
     public var durationMinutes: Double { end.timeIntervalSince(start) / 60 }
 }
@@ -223,9 +225,12 @@ public struct TrackAnalyzer: Sendable {
     public var maxPlausibleSpeed: Double = 40
     /// A longer gap between two points is a pause, not motion.
     public var maxGap: TimeInterval = 30
+    /// A position jump this much faster than the watch speed is a GPS glitch (often a fall).
+    public var maxExcessOverWatch: Double = 8
 
     public init(planingSpeed: Double = 12) { self.planingSpeed = planingSpeed }
 
+    public static let version = 2
     static let knotsPerMs = 1.943844
 
     public static func distance(_ a: TrackPoint, _ b: TrackPoint) -> Double {
@@ -251,7 +256,8 @@ public struct TrackAnalyzer: Sendable {
             let dt = pts[i].time.timeIntervalSince(pts[i - 1].time)
             let d = Self.distance(pts[i - 1], pts[i])
             let kn = d / dt * Self.knotsPerMs
-            let ok = dt <= maxGap && kn <= maxPlausibleSpeed
+            let watch = [pts[i - 1].speed, pts[i].speed].compactMap { $0 }.max().map { $0 * Self.knotsPerMs }
+            let ok = dt <= maxGap && kn <= maxPlausibleSpeed && watch.map { kn <= $0 + maxExcessOverWatch } ?? true
             valid.append(ok)
             cum.append(cum[i - 1] + (ok ? d : 0))
             guard ok else { continue }
@@ -321,7 +327,7 @@ public struct TrackAnalyzer: Sendable {
             heartRateAverage: { let h = pts.compactMap(\.heartRate); return h.isEmpty ? nil : h.reduce(0, +) / Double(h.count) }(),
             heartRateMax: pts.compactMap(\.heartRate).max(),
             planingRuns: runs, planingThreshold: planingSpeed,
-            maneuvers: ManeuverAnalyzer().analyze(pts))
+            maneuvers: ManeuverAnalyzer().analyze(pts), version: Self.version)
         return (stats, series)
     }
 }
