@@ -96,6 +96,10 @@ public struct RulesConfig: Codable, Equatable, Sendable {
     /// gust - mean above this downgrades the hour one category.
     public var limits: Limits
     public var maxGustSpread: Double
+    /// In a group lesson the instructor decides: the gust spread and a north/south wind
+    /// do not make it "non navigable" when these are set.
+    public var clubIgnoresGustSpread: Bool
+    public var clubIgnoresSector: Bool
     /// Sail for a solo hour, from the mean wind; one size down when gusts exceed the
     /// mean by more than sailGustSpreadDown, and one more in west waves from limits.westWaveFrom.
     public var sailChart: [SailStep]
@@ -152,6 +156,8 @@ public struct RulesConfig: Codable, Equatable, Sendable {
                    message: "Seulement en créneau club avec moniteur et bateau"),
         limits: Limits(eastWindFrom: 15, eastGustAbove: 18, eastWindLimitFrom: 20, westWaveFrom: 0.7),
         maxGustSpread: 10,
+        clubIgnoresGustSpread: false,
+        clubIgnoresSector: false,
         sailChart: [
             SailStep(fromWind: 0, sail: "6,2 m²"), SailStep(fromWind: 13, sail: "5,7 m²"),
             SailStep(fromWind: 15, sail: "5,4 m²"), SailStep(fromWind: 17, sail: "5,0 m²"),

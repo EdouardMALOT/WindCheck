@@ -88,8 +88,8 @@ public struct LessonPlanner: Sendable {
         // Near calm, direction and gust spread mean nothing: say there is no wind.
         let calm = min(c.maneuvers.minWind, c.east.minWind)
         if wind < calm { return (.tooLight, "Moins de \(fmt(calm)) nds") }
-        if e.sector == .unassessed { return (.notNavigable, "Vent ni ouest ni est (nord/sud : mauvais à l'Almanarre)") }
-        if gust - wind > c.maxGustSpread { return (.notNavigable, "Vent instable (rafales − moyen > \(fmt(c.maxGustSpread)))") }
+        if e.sector == .unassessed && !c.clubIgnoresSector { return (.notNavigable, "Vent ni ouest ni est (nord/sud : mauvais à l'Almanarre)") }
+        if gust - wind > c.maxGustSpread && !c.clubIgnoresGustSpread { return (.notNavigable, "Vent instable (rafales − moyen > \(fmt(c.maxGustSpread)))") }
         if e.sector == .west && wave >= c.club.westMaxWaveExclusive { return (.notNavigable, "Vagues ≥ \(fmt(c.club.westMaxWaveExclusive)) m") }
         let minimum = e.sector == .west ? c.maneuvers.minWind : c.east.minWind
         if wind < minimum { return (.tooLight, "Moins de \(fmt(minimum)) nds") }

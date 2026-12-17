@@ -46,7 +46,8 @@ Dans *Réglages › Actualisation et notifications* : bouton de notification de 
   d'une heure n'est pas renotifié (rapprochement par chevauchement).
 - **Cours collectif** (Funboard Center) : le créneau réservé (par défaut vendredi 15–17 h) et ses
   alternatives (samedi 10–12, 13–15, 15–17, dimanche 10–12) sont notés de « Idéal : planing » à
-  « Non navigable ». Verdict : garder, décaler (vers la meilleure alternative, la plus tôt à note égale),
+  « Non navigable ». `clubIgnoresGustSpread` et `clubIgnoresSector` (rules.json) laissent le moniteur
+  juger l'écart des rafales et un vent de nord ou de sud. Verdict : garder, décaler (vers la meilleure alternative, la plus tôt à note égale),
   attendre la prévision du week-end, ou mauvais partout. Notification quand le conseil passe à
   « décaler », puis s'il revient à « garder ». Créneaux modifiables dans Réglages.
 - **Vent réel** : la page publique winds-up du spot (affichée avec ~2 h de retard sans abonnement)

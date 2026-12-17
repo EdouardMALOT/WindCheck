@@ -51,6 +51,17 @@ struct LessonRatingTests {
         #expect(planner.rate(h((16, 20, 250, 1.0))).0 == .notNavigable)
         #expect(planner.rate(engine.evaluate(HourSample(time: monday, wind: 15, gust: 19, directions: [250], wave: nil))).0 == .unavailable)
     }
+
+    @Test func instructorDecides() {
+        var c = RulesConfig.defaults; c.clubIgnoresGustSpread = true; c.clubIgnoresSector = true
+        let p = LessonPlanner(config: c), e = RulesEngine(config: c)
+        let rate = { (x: (Double, Double, Double, Double)) in
+            p.rate(e.evaluate(HourSample(time: monday, wind: x.0, gust: x.1, directions: [x.2], wave: x.3))).0 }
+        #expect(rate((17.5, 28, 105, 0.9)) == .good)          // 17/12: spread 10.5
+        #expect(rate((11.5, 14.2, 358, 1.5)) == .light)       // 12/12: north wind
+        #expect(rate((18, 28.1, 250, 0.3)) == .notNavigable)  // club caps still apply
+        #expect(rate((16, 20, 250, 1.0)) == .notNavigable)
+    }
 }
 
 @Suite("Conseil de cours")

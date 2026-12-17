@@ -87,7 +87,7 @@ struct LessonView: View {
                     }
                 }
                 Section {
-                    Text("Chaque créneau est noté sur sa plus mauvaise heure. À note égale, le créneau réservé est gardé. Les limites sont celles du club (≤ 24 nds, rafales ≤ 28, vagues < 1 m par ouest, écart rafales ≤ 10) ; nord et sud sont jugés non navigables.")
+                    Text(lessonLegend(model.config))
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }
@@ -169,4 +169,12 @@ struct ModelCheckLine: View {
         return b > 0 ? "Le modèle surestime de \(Int(b.rounded())) nds \(span)"
                      : "Le modèle sous-estime de \(Int((-b).rounded())) nds \(span) : prudence"
     }
+}
+
+private func lessonLegend(_ c: RulesConfig) -> String {
+    let n = { (v: Double) in Format.knots(v) }
+    var limits = "≤ \(n(c.club.maxWind)) nds, rafales ≤ \(n(c.club.maxGust)), vagues < \(Format.one(c.club.westMaxWaveExclusive)) m par ouest"
+    if !c.clubIgnoresGustSpread { limits += ", écart rafales ≤ \(n(c.maxGustSpread))" }
+    return "Chaque créneau est noté sur sa plus mauvaise heure. À note égale, le créneau réservé est gardé. Les limites sont celles du club ("
+        + limits + ")" + (c.clubIgnoresSector ? "." : " ; nord et sud sont jugés non navigables.")
 }
